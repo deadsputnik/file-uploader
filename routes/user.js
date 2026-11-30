@@ -26,8 +26,8 @@ import {
   validateDeleteToken,
 } from "../validators.js";
 import multer from "multer";
+import path from "node:path";
 
-console.log(import.meta.dirname);
 const upload = multer({
   dest: path.join(import.meta.dirname, "..", "filestore"),
 });
