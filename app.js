@@ -57,6 +57,10 @@ app.use((req, res, next) => {
 });
 
 app.use("/", router);
+// DEV TOOLS SPECIFIC
+app.get("/.well-known/appspecific/com.chrome.devtools.json", (req, res) => {
+  res.status(204).end();
+});
 app.use((req, res, next) => {
   next(notFoundError("Page"));
 });
