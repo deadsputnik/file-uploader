@@ -656,3 +656,15 @@ textarea {
 .return-btn > svg:hover {
   color: white;
 }
+
+.shareLink {
+  color: rgb(255, 238, 0);
+}
+
+.shareLink:hover {
+  color: rgb(255, 187, 0);
+}
+
+.expiresIn {
+  padding-top: 0.5rem;
+}
