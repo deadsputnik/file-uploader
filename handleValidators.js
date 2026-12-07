@@ -43,7 +43,8 @@ function handleFolderNameValidation(req, res, next) {
       errors: errors.array(),
       folderName: req.body.folderName,
     };
-    return res.redirect(req.get("Referer") || "/");
+
+    return res.redirect(`/user/folder/${req.params.folderId}`);
   }
   next();
 }
