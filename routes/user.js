@@ -13,6 +13,7 @@ import {
   requireItemOwner,
   stopSharingFolder,
   rejectRootFolder,
+  renameFolder,
 } from "../controller.js";
 import {
   handleRequestValidation,
@@ -50,10 +51,17 @@ userRouter.post(
   handleFolderNameValidation,
   createFolder,
 );
+
 userRouter.get("/folder/:folderId", getFolder);
 userRouter.get("/folder/:folderId/upload", getAddFile);
 userRouter.get("/folder/:folderId/share", rejectRootFolder, getShareFolder);
 
+userRouter.post(
+  "/folder/:folderId/rename",
+  validateFolderName,
+  handleFolderNameValidation,
+  renameFolder,
+);
 userRouter.post(
   "/folder/:folderId/share",
   validateShareTime,
