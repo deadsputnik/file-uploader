@@ -1,4 +1,4 @@
-import { validationResult } from "express-validator";
+import { matchedData, validationResult } from "express-validator";
 import { prisma } from "./lib/prisma.js";
 import { notFoundError } from "./helpers/notFoundError.js";
 
@@ -49,6 +49,24 @@ function handleFolderNameValidation(req, res, next) {
   next();
 }
 
+async function handleRenameFolderValidation(req, res, next) {
+  const errors = validationResult(req);
+  const { folderId } = matchedData(req);
+  if (!errors.isEmpty()) {
+    const folderInfo = await prisma.folder.findUnique({
+      where: { id: folderId },
+    });
+    const folderName = req.body.folderName;
+    console.log(errors.array());
+    return res.render("renameFolder", {
+      errors: errors.array(),
+      folderInfo,
+      folderName: folderName ?? null,
+    });
+  }
+  next();
+}
+
 async function handleTokenValidation(req, res, next) {
   const token = req.params.token;
   const errors = validationResult(req);
@@ -82,5 +100,6 @@ export {
   handleRegistrationValidation,
   handleSignInValidation,
   handleFolderNameValidation,
+  handleRenameFolderValidation,
   handleTokenValidation,
 };
