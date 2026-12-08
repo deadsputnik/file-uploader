@@ -13,12 +13,11 @@ function errorHandler(error, req, res, next) {
   }
 
   if (error.status === 404) {
-    return res
-      .status(404)
-      .render("error", { status: 404, error: error.message });
+    const msg = error.helper ? error.message : "Not Found";
+    return res.status(404).render("error", { status: 404, error: msg });
   }
 
-  res.status(500).render("./error.ejs", { status: 500, error: "Server error" });
+  res.status(500).render("error", { status: 500, error: "Server error" });
 }
 
 function requireAuth(req, res, next) {
