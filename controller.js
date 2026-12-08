@@ -123,7 +123,7 @@ function logout(req, res, next) {
   });
 }
 
-async function download(req, res) {
+async function download(req, res, next) {
   const { fileId } = matchedData(req);
   const fileInfo = await prisma.file.findUnique({
     where: { id: fileId },
@@ -357,7 +357,7 @@ async function getSharedFolder(req, res) {
     where: { token },
   });
 
-  const folderIsRoot = shareInfo.folderId == folderId;
+  const folderIsRoot = shareInfo.folderId === folderId;
 
   const currFolder = await prisma.folder.findUnique({
     where: { id: folderId },
