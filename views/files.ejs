@@ -14,7 +14,12 @@
               <a class="back-btn" href="<%= folderInfo.parentId ? `/user/folder/${folderInfo.parentId}`:"/user/folder/0"%>" ><%- locals.icons.up %></a>
             <% } %>
           </div>
-          <h4 style="text-transform: uppercase;"><%= folderInfo.name %></h3>
+          <h4 style="text-transform: uppercase; text-wrap: nowrap;"><%= folderInfo.name %></h3>
+            <% if(folderInfo.name != "root") {%>
+          <a class="form-btn menubar-btn" style="width: auto; margin-left: 1rem"  href="/user/folder/<%=locals.folderInfo.id%>/edit">
+            RENAME
+          </a>
+            <% } %>
           </div>
           <div class="menubar-btn-div">
             <form class="new-folder-form" action="/user/folder/<%= folderInfo.id %>/create-new-folder" method="post">

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+  <%- include("./partials/head", {title: "Rename Folder - FileStorage"}) %>
+    <%- include("./partials/header") %>
+  <body>
+      <div class="scroll">
+        <div class="form-container">
+          <form class="form-style" action="/user/folder/<%= folderInfo.id %>/rename" method="POST" >
+            <a class="return-btn" href="/user/folder/<%= folderInfo.parentId || 0%>"><%- locals.icons.up %></a>
+            <h3 style="text-align: center;">Rename folder: <%= folderInfo.name  %></h3>
+            <% if (locals.errors){ %>
+              <div class="errors">
+                <ul>
+                  <% errors.forEach(error => { %>
+                    <li class="error">
+                      <%= error.msg %>
+                    </li>
+                  <% }); %>
+                </ul>
+              </div>
+            <% } %>
+                <div class="form-content">
+                  <div class="form-right">
+                    <label for="folderName">Folder Name:</label>
+                    <input type="text" name="folderName" placeholder="Enter a new name" value="<%= locals.folderName %>">
+                    <button class="form-btn" type="submit">Rename</button>
+                  </div>
+                </div>
+          </form>
+        </div>
+      </div>
+  </body>
+</html>
