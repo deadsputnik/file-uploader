@@ -45,6 +45,7 @@ const validateFolderId = [param("folderId").trim().isInt({ min: 0 }).toInt()];
 
 const validateFolderName = [
   body("folderName")
+    .trim()
     .notEmpty()
     .withMessage("Folder name is required")
     .isAlphanumeric("en-GB", { ignore: "-_ " })
