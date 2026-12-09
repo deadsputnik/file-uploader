@@ -165,17 +165,18 @@ async function deleteFile(req, res, next) {
 async function getSharedFolderList(userId) {
   const response = await prisma.shareLink.findMany({
     where: {
+      expiresAt: { gt: new Date() },
       folder: {
         ownerId: userId,
       },
     },
     select: { childrenIds: true, folderId: true },
   });
-  const idList = response.flatMap((entry) => entry.childrenIds);
-  const sharedFolderIds = [...new Set(idList)];
 
-  const rootList = response.flatMap((entry) => entry.folderId);
-  const rootIds = [...new Set(rootList)];
+  const idList = response.flatMap((entry) => entry.childrenIds);
+  const rootIds = response.map((entry) => entry.folderId);
+  // needs new Set to remove dupes
+  const sharedFolderIds = [...new Set(idList)];
 
   return { sharedFolderIds, rootIds };
 }
