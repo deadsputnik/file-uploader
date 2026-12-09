@@ -257,19 +257,47 @@ async function getDescendantIds(db, folderId) {
   return ids;
 }
 
-async function deleteFolder(req, res) {
+async function deleteFolder(req, res, next) {
   const { folderId } = matchedData(req);
 
-  const folderIds = await getDescendantIds(folderId);
+  try {
+    const folderIds = await getDescendantIds(prisma, folderId);
+    const sharedByResponse = await prisma.shareLink.findMany({
+      where: { childrenIds: { has: folderId } },
+      select: { folderId: true },
+    });
+    const sharedBy = sharedByResponse.map((entry) => entry.folderId);
 
-  const fileList = await prisma.file.findMany({
-    where: { folderId: { in: folderIds } },
-    select: { link: true },
-  });
+    const fileList = await prisma.file.findMany({
+      where: { folderId: { in: folderIds } },
+      select: { link: true },
+    });
 
-  const result = await prisma.folder.delete({
-    where: { id: folderId },
-});
+    const result = await prisma.$transaction(async (tx) => {
+      const delRes = await tx.folder.delete({
+        where: { id: folderId, ownerId: req.user.id },
+      });
+
+      for (const sharedById of sharedBy) {
+        await updateShareChildren(tx, sharedById);
+      }
+
+      return { parentId: delRes.parentId, fileList };
+    });
+
+    await Promise.all(
+      result.fileList.map((file) =>
+        unlink(file.link).catch((e) => {
+          if (e.code !== "ENOENT") console.log("Unlink failed:", e);
+        }),
+      ),
+    );
+    res.redirect(`/user/folder/${result.parentId || 0}`);
+  } catch (error) {
+    if (error.code === "P2025") return next(notFoundError("Folder"));
+    next(error);
+  }
+}
 
 async function updateShareChildren(db, folderId) {
   const descendantIds = await getDescendantIds(db, folderId);
