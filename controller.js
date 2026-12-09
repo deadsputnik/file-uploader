@@ -376,6 +376,9 @@ async function requireShareAccess(req, res, next) {
     where: { token },
   });
 
+  if (folderId === 0) return next(notFoundError("Folder"));
+  if (!shareInfo) return next(notFoundError("Share"));
+
   if (fileId) {
     const fileInfo = await prisma.file.findUnique({
       where: { id: fileId },
