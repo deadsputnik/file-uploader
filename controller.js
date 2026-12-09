@@ -350,10 +350,15 @@ async function shareFolder(req, res) {
   res.render("shareFolder", { folderInfo, link: response.token });
 }
 
-async function stopSharingFolder(req, res) {
+async function stopSharingFolder(req, res, next) {
   const { folderId, token } = matchedData(req);
-  const folderInfo = await removeShare(token, folderId);
-  res.redirect(`/user/folder/${folderInfo.parentId ?? 0}`);
+  try {
+    const folderInfo = await removeShare(token, folderId);
+    res.redirect(`/user/folder/${folderInfo.parentId ?? 0}`);
+  } catch (error) {
+    if (error.code === "P2025") return res.redirect(`/user/folder/${folderId}`);
+    next(error);
+  }
 }
 
 async function removeShare(token, folderId) {
