@@ -447,6 +447,23 @@ function rejectRootFolder(req, res, next) {
   next();
 }
 
+async function getRename(req, res, next) {
+  const { folderId } = matchedData(req);
+  const folderInfo = await prisma.folder.findUnique({
+    where: { id: folderId },
+  });
+  res.render("renameFolder", { folderInfo });
+}
+
+async function renameFolder(req, res) {
+  const { folderId, folderName } = matchedData(req);
+  await prisma.folder.update({
+    where: { id: folderId },
+    data: { name: folderName },
+  });
+  res.redirect(`/user/folder/${folderId}`);
+}
+
 export {
   errorHandler,
   requireAuth,
@@ -471,4 +488,6 @@ export {
   getSharedFolder,
   shareRedirect,
   rejectRootFolder,
+  getRename,
+  renameFolder,
 };
