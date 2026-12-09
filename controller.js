@@ -181,7 +181,7 @@ async function getSharedFolderList(userId) {
   return { sharedFolderIds, rootIds };
 }
 
-async function getFolder(req, res, next) {
+async function getFolder(req, res) {
   const { folderId } = matchedData(req);
 
   const folderInfo =
