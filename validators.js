@@ -1,5 +1,4 @@
 import { body, param } from "express-validator";
-import { prisma } from "./lib/prisma.js";
 
 const validateRegistration = [
   body("username")
