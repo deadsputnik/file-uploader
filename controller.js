@@ -144,17 +144,22 @@ async function download(req, res, next) {
   res.download(path, filename);
 }
 
-async function deleteFile(req, res) {
+async function deleteFile(req, res, next) {
   const { fileId } = matchedData(req);
-  const file = await prisma.file.delete({
-    where: { id: fileId, ownerId: req.user.id },
-  });
+  try {
+    const file = await prisma.file.delete({
+      where: { id: fileId, ownerId: req.user.id },
+    });
 
-  await unlink(file.link).catch((e) => {
-    if (e.code !== "ENOENT") throw e;
-  });
+    await unlink(file.link).catch((e) => {
+      if (e.code !== "ENOENT") console.log("Unlink file failed:", e);
+    });
 
-  res.redirect(`/user/folder/${file.folderId || "0"}`);
+    return res.redirect(`/user/folder/${file.folderId || 0}`);
+  } catch (error) {
+    if (error.code === "P2025") return next(notFoundError("File"));
+    next(error);
+  }
 }
 
 async function getSharedFolderList(userId) {
