@@ -333,22 +333,22 @@ async function getShareFolder(req, res) {
   res.render("shareFolder", { folderInfo, link, expiresIn });
 }
 
-async function shareFolder(req, res) {
+async function shareFolder(req, res, next) {
   const { folderId, shareDuration } = matchedData(req);
-  const folderInfo = await prisma.folder.findUnique({
-    where: { id: folderId },
-  });
-  const shareForMs = shareDuration * 60 * 1000;
-  const expiresAt = new Date(Date.now() + shareForMs);
-  const childIds = await getDescendantIds(folderId);
-  const response = await prisma.shareLink.create({
-    data: {
-      expiresAt: expiresAt,
-      folderId: folderId,
-      childrenIds: childIds,
-    },
-  });
-  res.render("shareFolder", { folderInfo, link: response.token });
+  const expiresAt = new Date(Date.now() + shareDuration * 60 * 1000);
+
+  try {
+    const childrenIds = await getDescendantIds(prisma, folderId);
+    await prisma.$transaction([
+      prisma.shareLink.deleteMany({ where: { folderId } }),
+      prisma.shareLink.create({
+        data: { expiresAt, folderId, childrenIds },
+      }),
+    ]);
+    res.redirect(`/user/folder/${folderId}/share`);
+  } catch (error) {
+    next(error);
+  }
 }
 
 async function stopSharingFolder(req, res, next) {
