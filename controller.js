@@ -324,7 +324,7 @@ async function getShareFolder(req, res) {
   });
 
   const shared = await prisma.shareLink.findFirst({
-    where: { folderId },
+    where: { folderId, expiresAt: { gt: new Date() } },
   });
 
   const expiresIn = shared ? getExpirationCountdown(shared.expiresAt) : null;
