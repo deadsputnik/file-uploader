@@ -46,7 +46,6 @@ async function requireItemOwner(req, res, next) {
     : ["File", isFileOwner, fileId];
 
   if (!(await isOwner(id, req.user.id))) return next(notFoundError(label));
-
   next();
 }
 
@@ -341,7 +340,6 @@ async function requireShareAccess(req, res, next) {
 
 async function shareRedirect(req, res, next) {
   const { token } = matchedData(req);
-  console.log(token);
   const shareInfo = await prisma.shareLink.findUnique({
     where: { token: token },
   });
