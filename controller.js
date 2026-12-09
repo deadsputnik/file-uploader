@@ -225,16 +225,14 @@ async function createFolder(req, res) {
   });
 
   // check if parent in share > update share childrenIds
-  const shares = await prisma.shareLink.findMany({
-    where: { childrenIds: { has: newFolder.parentId } },
-  });
-
-  for (const share of shares) {
-    const childrenIds = await getDescendantIds(share.folderId);
-    await prisma.shareLink.update({
-      where: { id: share.id },
-      data: { childrenIds },
+  if (newFolder.parentId) {
+    const shares = await prisma.shareLink.findMany({
+      where: { childrenIds: { has: newFolder.parentId } },
     });
+
+    for (const share of shares) {
+      await updateShareChildren(prisma, share.folderId);
+    }
   }
 
   res.redirect(`/user/folder/${newFolder.parentId || 0}`);
@@ -267,7 +265,15 @@ async function deleteFolder(req, res) {
 
   const result = await prisma.folder.delete({
     where: { id: folderId },
+});
+
+async function updateShareChildren(db, folderId) {
+  const descendantIds = await getDescendantIds(db, folderId);
+  await db.shareLink.updateMany({
+    where: { folderId: folderId },
+    data: { childrenIds: descendantIds },
   });
+}
 
   await Promise.all(
     fileList.map((file) =>
