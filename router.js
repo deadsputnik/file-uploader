@@ -7,7 +7,7 @@ import {
   registerAccount,
   signInUser,
   logout,
-} from "./controller.js";
+} from "./controller/controller.js";
 import {
   handleRegistrationValidation,
   handleSignInValidation,

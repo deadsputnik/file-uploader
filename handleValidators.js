@@ -1,6 +1,6 @@
 import { matchedData, validationResult } from "express-validator";
 import { prisma } from "./lib/prisma.js";
-import { notFoundError } from "./helpers/notFoundError.js";
+import { notFoundError } from "./helpers.js";
 
 function handleRequestValidation(req, res, next) {
   const errors = validationResult(req);

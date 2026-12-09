@@ -6,8 +6,8 @@ import express from "express";
 import passport from "passport";
 import "./config/passport.js";
 import { router } from "./router.js";
-import { notFoundError } from "./helpers/notFoundError.js";
-import { errorHandler } from "./controller.js";
+import { notFoundError } from "./helpers.js";
+import { errorHandler } from "./controller/error.js";
 
 const app = express();
 

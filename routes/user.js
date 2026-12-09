@@ -15,7 +15,7 @@ import {
   rejectRootFolder,
   renameFolder,
   getRename,
-} from "../controller.js";
+} from "../controller/controller.js";
 import {
   handleRequestValidation,
   handleFolderNameValidation,

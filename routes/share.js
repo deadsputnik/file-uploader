@@ -4,7 +4,7 @@ import {
   getSharedFolder,
   requireShareAccess,
   shareRedirect,
-} from "../controller.js";
+} from "../controller/controller.js";
 import { handleRequestValidation } from "../handleValidators.js";
 import { validateFileId, validateFolderId } from "../validators.js";
 
