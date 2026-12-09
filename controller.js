@@ -307,15 +307,14 @@ async function updateShareChildren(db, folderId) {
   });
 }
 
-  await Promise.all(
-    fileList.map((file) =>
-      unlink(file.link).catch((e) => {
-        if (e.code !== "ENOENT") throw e;
-      }),
-    ),
-  );
+function getExpirationCountdown(expiresAt) {
+  const ms = new Date(expiresAt) - Date.now();
+  const d = (ms / 864e5) | 0;
+  const h = ((ms / 36e5) % 24) | 0;
+  const m = ((ms / 6e4) % 60) | 0;
+  const s = ((ms / 1e3) % 60) | 0;
 
-  res.redirect(`/user/folder/${result.parentId || 0}`);
+  return `Expires in: ${d}d ${h}h ${m}m ${s}s`;
 }
 
 async function getShareFolder(req, res) {
@@ -327,6 +326,8 @@ async function getShareFolder(req, res) {
   const shared = await prisma.shareLink.findFirst({
     where: { folderId },
   });
+
+  const expiresIn = shared ? getExpirationCountdown(shared.expiresAt) : null;
 
   const link = shared ? shared.token : null;
   res.render("shareFolder", { folderInfo, link });
