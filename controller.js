@@ -91,20 +91,30 @@ async function registerAccount(req, res, next) {
   }
 }
 
-async function uploadFile(req, res) {
+async function uploadFile(req, res, next) {
   const { folderId } = matchedData(req);
-  const files = req.files;
-
-  await prisma.file.createMany({
-    data: files.map((file) => ({
-      name: file.originalname,
-      ownerId: req.user.id,
-      link: file.path,
-      size: file.size,
-      folderId: folderId || null,
-    })),
-  });
-  res.redirect(`/user/folder/${folderId}`);
+  const files = req.files ?? [];
+  try {
+    if (files.length > 0) {
+      await prisma.file.createMany({
+        data: files.map((file) => ({
+          name: file.originalname,
+          ownerId: req.user.id,
+          link: file.path,
+          size: file.size,
+          folderId: folderId || null,
+        })),
+      });
+    }
+    res.redirect(`/user/folder/${folderId}`);
+  } catch (error) {
+    for (const file of files) {
+      await unlink(file.path).catch((e) => {
+        if (e.code !== "ENOENT") console.log("Unlink Failed:", e);
+      });
+    }
+    next(error);
+  }
 }
 
 const signInUser = [
