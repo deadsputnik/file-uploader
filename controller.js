@@ -330,7 +330,7 @@ async function getShareFolder(req, res) {
   const expiresIn = shared ? getExpirationCountdown(shared.expiresAt) : null;
 
   const link = shared ? shared.token : null;
-  res.render("shareFolder", { folderInfo, link });
+  res.render("shareFolder", { folderInfo, link, expiresIn });
 }
 
 async function shareFolder(req, res) {
