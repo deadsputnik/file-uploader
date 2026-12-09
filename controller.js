@@ -238,18 +238,22 @@ async function createFolder(req, res) {
   res.redirect(`/user/folder/${newFolder.parentId || 0}`);
 }
 
-async function getDescendantIds(folderId) {
-  const ids = [folderId];
-  let current = [folderId];
+async function getDescendantIds(db, folderId) {
+  const children = await db.$queryRaw`
+  WITH RECURSIVE ChildrenFolders AS (
+    SELECT id, "parentId"
+    FROM "Folder"
+    WHERE id = ${folderId}
+    UNION ALL
 
-  while (current.length > 0) {
-    const children = await prisma.folder.findMany({
-      where: { parentId: { in: current } },
-      select: { id: true },
-    });
-    current = children.map((c) => c.id);
-    ids.push(...current);
-  }
+    SELECT e.id, e."parentId"
+    FROM "Folder" e
+    JOIN ChildrenFolders r ON e."parentId" = r.id
+  )
+  SELECT id FROM ChildrenFolders
+  `;
+
+  const ids = children.map((row) => row.id);
   return ids;
 }
 
