@@ -14,10 +14,12 @@ import {
   stopSharingFolder,
   rejectRootFolder,
   renameFolder,
+  getRename,
 } from "../controller.js";
 import {
   handleRequestValidation,
   handleFolderNameValidation,
+  handleRenameFolderValidation,
 } from "../handleValidators.js";
 import {
   validateFileId,
@@ -55,11 +57,12 @@ userRouter.post(
 userRouter.get("/folder/:folderId", getFolder);
 userRouter.get("/folder/:folderId/upload", getAddFile);
 userRouter.get("/folder/:folderId/share", rejectRootFolder, getShareFolder);
+userRouter.get("/folder/:folderId/edit", rejectRootFolder, getRename);
 
 userRouter.post(
   "/folder/:folderId/rename",
   validateFolderName,
-  handleFolderNameValidation,
+  handleRenameFolderValidation,
   renameFolder,
 );
 userRouter.post(
