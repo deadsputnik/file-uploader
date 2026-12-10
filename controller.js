@@ -1,5 +1,5 @@
 import { matchedData } from "express-validator";
-import { prisma } from "../lib/prisma.js";
+import { prisma } from "./lib/prisma.js";
 import bcrypt from "bcryptjs";
 import passport from "passport";
 import { unlink } from "node:fs/promises";
@@ -8,36 +8,7 @@ import {
   getDescendantIds,
   updateShareChildren,
   getExpirationCountdown,
-} from "../helpers.js";
-
-function requireAuth(req, res, next) {
-  req.user ? next() : res.redirect("/login");
-}
-
-async function isFolderOwner(folderId, userId) {
-  const count = await prisma.folder.count({
-    where: { id: folderId, ownerId: userId },
-  });
-  return count > 0;
-}
-
-async function isFileOwner(fileId, userId) {
-  const count = await prisma.file.count({
-    where: { id: fileId, ownerId: userId },
-  });
-  return count > 0;
-}
-
-async function requireItemOwner(req, res, next) {
-  const { folderId, fileId } = matchedData(req);
-  if (folderId === 0) return next();
-  const [label, isOwner, id] = folderId
-    ? ["Folder", isFolderOwner, folderId]
-    : ["File", isFileOwner, fileId];
-
-  if (!(await isOwner(id, req.user.id))) return next(notFoundError(label));
-  next();
-}
+} from "./helpers.js";
 
 function getHomepage(req, res) {
   res.render("homepage");
@@ -323,37 +294,6 @@ async function removeShare(token, folderId) {
   return share.folder;
 }
 
-async function requireShareAccess(req, res, next) {
-  const { token, folderId, fileId } = matchedData(req);
-  const shareInfo = await prisma.shareLink.findUnique({
-    where: { token },
-  });
-
-  if (folderId === 0) return next(notFoundError("Folder"));
-  if (!shareInfo) return next(notFoundError("Share"));
-
-  if (fileId) {
-    const fileInfo = await prisma.file.findUnique({
-      where: { id: fileId },
-    });
-    if (!fileInfo || !shareInfo.childrenIds.includes(fileInfo.folderId)) {
-      console.log("Unauthorised access blocked file:", fileInfo?.name);
-      return next(notFoundError("File"));
-    }
-  }
-
-  if (folderId) {
-    const folderInfo = await prisma.folder.findUnique({
-      where: { id: folderId },
-    });
-    if (!folderInfo || !shareInfo.childrenIds.includes(folderInfo.id)) {
-      console.log("Unauthorised access blocked. Folder:", folderInfo?.name);
-      return next(notFoundError("Folder"));
-    }
-  }
-  next();
-}
-
 async function shareRedirect(req, res, next) {
   const { token } = matchedData(req);
   const shareInfo = await prisma.shareLink.findUnique({
@@ -394,13 +334,7 @@ async function getSharedFolder(req, res) {
   });
 }
 
-function rejectRootFolder(req, res, next) {
-  const { folderId } = matchedData(req);
-  if (folderId === 0) return res.redirect("/user/folder/0");
-  next();
-}
-
-async function getRename(req, res, next) {
+async function getRename(req, res) {
   const { folderId } = matchedData(req);
   const folderInfo = await prisma.folder.findUnique({
     where: { id: folderId },
@@ -418,8 +352,6 @@ async function renameFolder(req, res) {
 }
 
 export {
-  requireAuth,
-  requireItemOwner,
   getHomepage,
   getAddFile,
   getRegister,
@@ -436,10 +368,8 @@ export {
   getShareFolder,
   shareFolder,
   stopSharingFolder,
-  requireShareAccess,
   getSharedFolder,
   shareRedirect,
-  rejectRootFolder,
   getRename,
   renameFolder,
 };

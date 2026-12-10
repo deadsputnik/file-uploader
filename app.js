@@ -7,7 +7,7 @@ import passport from "passport";
 import "./config/passport.js";
 import { router } from "./router.js";
 import { notFoundError } from "./helpers.js";
-import { errorHandler } from "./controller/error.js";
+import { errorHandler } from "./middleware.js";
 
 const app = express();
 

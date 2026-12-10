@@ -1,6 +1,5 @@
 import { Router } from "express";
 import {
-  requireAuth,
   getAddFile,
   uploadFile,
   getFolder,
@@ -10,12 +9,15 @@ import {
   deleteFolder,
   getShareFolder,
   shareFolder,
-  requireItemOwner,
   stopSharingFolder,
-  rejectRootFolder,
   renameFolder,
   getRename,
-} from "../controller/controller.js";
+} from "../controller.js";
+import {
+  requireAuth,
+  requireItemOwner,
+  rejectRootFolder,
+} from "../middleware.js";
 import {
   handleRequestValidation,
   handleFolderNameValidation,

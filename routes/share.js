@@ -1,10 +1,6 @@
 import { Router } from "express";
-import {
-  download,
-  getSharedFolder,
-  requireShareAccess,
-  shareRedirect,
-} from "../controller/controller.js";
+import { download, getSharedFolder, shareRedirect } from "../controller.js";
+import { requireShareAccess } from "../middleware.js";
 import { handleRequestValidation } from "../handleValidators.js";
 import { validateFileId, validateFolderId } from "../validators.js";
 

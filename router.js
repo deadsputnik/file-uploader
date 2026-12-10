@@ -1,13 +1,14 @@
 import { Router } from "express";
 import {
-  requireAuth,
   getHomepage,
   getRegister,
   getLogin,
   registerAccount,
   signInUser,
   logout,
-} from "./controller/controller.js";
+} from "./controller.js";
+import { requireAuth } from "./middleware.js";
+
 import {
   handleRegistrationValidation,
   handleSignInValidation,
