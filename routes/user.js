@@ -14,6 +14,8 @@ import {
   getRename,
 } from "../controller.js";
 import {
+  handleUploadError,
+  allowExtensions,
   requireAuth,
   requireItemOwner,
   rejectRootFolder,
@@ -34,6 +36,8 @@ import multer from "multer";
 import path from "node:path";
 
 const upload = multer({
+  fileFilter: allowExtensions,
+  limits: { fileSize: 1024 * 1024 },
   dest: path.join(import.meta.dirname, "..", "filestore"),
 });
 
@@ -84,6 +88,7 @@ userRouter.post(
 userRouter.post(
   "/folder/:folderId/upload",
   upload.array("uploaded_file"),
+  handleUploadError,
   uploadFile,
 );
 userRouter.post("/folder/:folderId/delete", rejectRootFolder, deleteFolder);

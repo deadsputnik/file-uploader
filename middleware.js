@@ -1,6 +1,8 @@
 import { matchedData } from "express-validator";
 import { notFoundError } from "./helpers.js";
 import { prisma } from "./lib/prisma.js";
+import multer from "multer";
+import path from "node:path";
 
 function errorHandler(error, req, res, next) {
   console.log("ERROR HANDLER", error);
@@ -15,6 +17,42 @@ function errorHandler(error, req, res, next) {
   }
 
   res.status(500).render("error", { status: 500, error: "Server error" });
+}
+
+function handleUploadError(error, req, res, next) {
+  if (error instanceof multer.MulterError || error.code === "EXT_BLOCKED") {
+    let msg;
+    switch (error.code) {
+      case "LIMIT_FILE_SIZE":
+        msg = "File too large. Max size 1MB";
+        break;
+      case "EXT_BLOCKED":
+        msg = error.message;
+        break;
+      default:
+        console.log(error.code);
+        msg = "Upload Failed!";
+    }
+
+    return res.status(400).render("addFile", {
+      folderId: req.params.folderId,
+      errors: [{ msg }],
+    });
+  }
+  next(error);
+}
+
+const allowedExt = [".txt", ".jpeg", ".jpg", ".png"];
+
+function allowExtensions(req, file, cb) {
+  const ext = path.extname(file.originalname).toLowerCase();
+
+  if (!allowedExt.includes(ext)) {
+    const error = new Error("Only .txt, .jpeg, .jpg and .png are allowed");
+    error.code = "EXT_BLOCKED";
+    return cb(error);
+  }
+  return cb(null, true);
 }
 
 function requireAuth(req, res, next) {
@@ -85,6 +123,8 @@ function rejectRootFolder(req, res, next) {
 
 export {
   errorHandler,
+  handleUploadError,
+  allowExtensions,
   requireAuth,
   requireItemOwner,
   requireShareAccess,
